@@ -1,0 +1,133 @@
+name: STEP conversion
+
+# Converts the vendored STEP file, data/step/00004286.step, with cadmesh (https://github.com/better-step/cadmesh),
+# with the commands that docs/getting-started/step-files.md and docs/tutorials/step-to-mesh.md show
+# (docs/examples/shell/step_install.sh and step_convert.sh; the documentation's tests skip them, since cadmesh is
+# not in requirements.txt), and checks that the result matches the vendored data/step/00004286.hdf5.
+#
+# What "matches" means. On one machine the converter writes the same file, byte for byte, every time. Across
+# machines it does not: the ABC STEP files hold no 2D curves, so OpenCASCADE computes the half-edges' curves in
+# the faces' parameter domains when it reads the file, and some come out as a line on one machine and as a B-spline
+# on another (macOS arm64 and x86_64 differ so, with the same pythonocc-core); the meshes of the faces differ too.
+# The check therefore requires:
+#   - the same parts, and the same layout version (2.0);
+#   - per part, the same topology: every integer, boolean and string under `topology` equal, the faces' parameter
+#     domains within the tolerance below (the faces' singular points are not compared);
+#   - the same surfaces and 3D curves: types equal, numbers within 1e-7 of the bounding-box diagonal (but the
+#     B-spline surfaces' is_trimmed flag, an exact comparison of two parameter domains);
+#   - the same vertices, within that tolerance, and the bounding box within 100 times it;
+#   - one 2D curve per half-edge and one mesh per face (their contents are not compared).
+
+on:
+  push:
+    paths:
+      - data/step/**
+      - docs/examples/shell/step_*.sh
+      - .github/workflows/step.yml
+  pull_request:
+    paths:
+      - data/step/**
+      - docs/examples/shell/step_*.sh
+      - .github/workflows/step.yml
+  workflow_dispatch:
+
+concurrency:
+  group: step-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      # Only micromamba: step_install.sh creates the environment, as the page shows.
+      - uses: mamba-org/setup-micromamba@v3
+        with:
+          micromamba-version: "2.10.0-0"
+
+      - name: Install cadmesh (docs/examples/shell/step_install.sh)
+        run: bash -e docs/examples/shell/step_install.sh
+
+      - name: Convert data/step (docs/examples/shell/step_convert.sh)
+        run: bash -e docs/examples/shell/step_convert.sh
+
+      - name: No conversion failed
+        run: test ! -s out/step/input.txtfailed.txt
+
+      - name: The result matches data/step/00004286.hdf5
+        run: |
+          micromamba run -n cadmesh python - out/step/hdf5/data/step/00004286.hdf5 data/step/00004286.hdf5 <<'PY'
+          import sys
+          import h5py
+          import numpy as np
+
+          def leaves(group, path=""):
+              for key, item in group.items():
+                  if isinstance(item, h5py.Group):
+                      yield from leaves(item, f"{path}/{key}")
+                  else:
+                      yield f"{path}/{key}", item[()]
+
+          def compare(new, ref, tol, skip=()):
+              """The differences of two groups: their trees, non-float data exactly, floats within tol."""
+              a = {p: v for p, v in leaves(new) if not any(s in p for s in skip)}
+              b = {p: v for p, v in leaves(ref) if not any(s in p for s in skip)}
+              errors = [f"{p}: in one file only" for p in sorted(set(a) ^ set(b))]
+              worst = 0.0
+              for p in sorted(set(a) & set(b)):
+                  x, y = np.asarray(a[p]), np.asarray(b[p])
+                  if x.shape != y.shape:
+                      errors.append(f"{p}: shape {x.shape} != {y.shape}")
+                  elif x.dtype.kind == "f" or y.dtype.kind == "f":
+                      d = float(np.nanmax(np.abs(x - y))) if x.size else 0.0
+                      worst = max(worst, d)
+                      if d > tol or not np.array_equal(np.isnan(x), np.isnan(y)):
+                          errors.append(f"{p}: differs by {d:.3g}")
+                  elif not np.array_equal(x, y):
+                      errors.append(f"{p}: {x!r} != {y!r}")
+              return errors, worst
+
+          new, ref = h5py.File(sys.argv[1], "r"), h5py.File(sys.argv[2], "r")
+          errors = []
+          if new["parts"].attrs.get("version") != ref["parts"].attrs.get("version"):
+              errors.append("the version attributes of parts differ")
+          if list(new["parts"]) != list(ref["parts"]):
+              errors.append(f"parts {list(new['parts'])} != {list(ref['parts'])}")
+          for name in ref["parts"]:
+              if name not in new["parts"]:
+                  continue
+              pn, pr = new["parts"][name], ref["parts"][name]
+              diag = float(np.linalg.norm(np.diff(pr["geometry/bbox"][()], axis=0)))
+              tol = 1e-7 * max(diag, 1.0)
+              e, _ = compare(pn["topology"], pr["topology"], tol, skip=("/singularities/",))
+              errors += [f"{name}/topology{x}" for x in e]
+              found = []
+              for group in ("surfaces", "3dcurves"):
+                  e, worst = compare(pn["geometry"][group], pr["geometry"][group], tol, skip=("/is_trimmed",))
+                  errors += [f"{name}/geometry/{group}{x}" for x in e]
+                  found.append(f"{len(pr['geometry'][group])} {group} (largest difference {worst:.1e})")
+              for ds, t in (("vertices", tol), ("bbox", 100 * tol)):
+                  x, y = pn["geometry"][ds][()], pr["geometry"][ds][()]
+                  if x.shape != y.shape or np.max(np.abs(x - y)) > t:
+                      errors.append(f"{name}/geometry/{ds} differs")
+              if len(pn["geometry/2dcurves"]) != len(pn["topology/halfedges"]):
+                  errors.append(f"{name}: not one 2D curve per half-edge")
+              if sorted(pn["mesh"]) != sorted(pr["mesh"]):
+                  errors.append(f"{name}: not one mesh per face")
+              print(f"{name}: {len(pr['topology/faces'])} faces, {len(pr['topology/edges'])} edges, "
+                    f"{len(pr['geometry/vertices'])} vertices, " + ", ".join(found))
+          for e in errors:
+              print("MISMATCH", e)
+          print("match" if not errors else f"{len(errors)} differences")
+          sys.exit(1 if errors else 0)
+          PY
+
+      - name: Upload the conversion
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step-conversion
+          path: out/step/
+          retention-days: 7
