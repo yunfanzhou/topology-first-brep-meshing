@@ -28,3 +28,11 @@ __pycache__/
 # packaging files that the patterns above would skip
 !requirements.txt
 !third_party/*
+
+# the documentation: its sources, and what its build generates
+!docs/**/*.json
+!docs/**/*.yaml
+!docs/requirements.txt
+docs/gallery/assets/
+docs/viewer/node_modules/
+site/
