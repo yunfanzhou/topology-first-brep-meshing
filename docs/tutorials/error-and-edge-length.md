@@ -42,7 +42,10 @@ the runs, from those files and the meshes:
 ```
 
 The tables below are its output (on Apple M3 Max; the meshes are the same on any machine with the same
-packages).
+packages). On this model the distance is the meshes' own: it moves with both settings, and it is the
+same, to five decimals, when the samples are kept inside denser trimming polygons than abs-hdf5's
+([a floor of the distance](checking-and-measuring.md#a-floor-the-trimming-polygons)). On models with
+B-spline faces, check that before comparing settings by the distance.
 
 ## Key settings
 
@@ -140,6 +143,9 @@ forward mesh gives no closer mesh; it gives more, better shaped triangles.
   second `remesh.py` in the same folder overwrites the first's outputs.
 - **A slow forward stage**: a tenth of `--error_rel` makes the forward mesh 1.7 to 2.7 times larger here,
   and on [larger models](larger-models.md) the forward stage's time and memory grow with it.
+- **A distance that does not change with either setting**: on models with B-spline faces, the samples
+  of `get_distance.py` can land off the faces, and the distance has a floor
+  ([checking and measuring](checking-and-measuring.md#a-floor-the-trimming-polygons)).
 - **The distance is of the remeshed mesh**: `get_distance.py` reads `remeshed.vtu`, relative to the
   diagonal of the model's first part. To measure the forward stage alone, it has no option.
 

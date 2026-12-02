@@ -103,11 +103,76 @@ It is a largest value over random points, so it depends on them. On the four mod
 [`--num-samples`](../reference/get_distance.md#num_samples) 8,000 (the default; each face gets about 5
 times that, times its share of the area) and three values of [`--seed`](../reference/get_distance.md#seed),
 extrusion's distance is 0.00252, 0.00226 and 0.00255; with 32,000, 0.00253, 0.00271 and 0.00274, in 2.0
-instead of 1.2 seconds for the four. More samples find a larger distance, closer to the true one;
-compare models and settings at the same samples and seed.
+instead of 1.2 seconds for the four. More samples find a larger distance; compare models and settings at
+the same samples and seed.
 
 The Box's distance is 0 (8.9e-17): its faces are flat and its edges straight, and the mesh lies on
 them.
+
+### A floor: the trimming polygons
+
+A sample is kept when it falls inside its face's trimming polygons, which abs-hdf5 builds from the face's
+2D trimming curves: each curve gets one point per 0.02 of the model's bounding box diagonal of its length
+in the parameter domain, at least 4 and at most 100. A curve whose parameter domain is small next to the
+model (a B-spline surface's parameters often run from 0 to 1) gets 4 points, and when it is curved in the
+parameter domain, its polygon is far from it: samples land off the face, and their distance to any mesh
+of the face is a floor that no setting lowers.
+
+`data/simple/revolution.hdf5` (diagonal 38.3) has 4 points on every trimming curve. Its remeshed mesh at
+the defaults, and at `--error_rel 0.0001` and `--len_rel 0.01`:
+
+```bash
+--8<-- "docs/examples/shell/distance_floor.sh:run"
+```
+
+```text
+mesh_id,hausdorff
+default,0.015766626962169655
+fine,0.01653562983000466
+```
+
+The finer mesh is no closer by this measure. The same samples, face by face:
+
+```python
+--8<-- "docs/examples/python/distance_by_face.py:faces"
+```
+
+```text
+face | surface | points per trimming curve | default | fine
+0 | Revolution | [4] | 0.0035 | 0.0017
+1 | BSpline | [4] | 0.0082 | 0.0082
+2 | Revolution | [4] | 0.0033 | 0.0016
+3 | BSpline | [4] | 0.0081 | 0.0090
+4 | Revolution | [4] | 0.0039 | 0.0015
+5 | BSpline | [4] | 0.0000 | 0.0000
+6 | Revolution | [4] | 0.0033 | 0.0015
+7 | BSpline | [4] | 0.0000 | 0.0000
+8 | Revolution | [4] | 0.0036 | 0.0014
+9 | BSpline | [4] | 0.0000 | 0.0000
+10 | Revolution | [4] | 0.0038 | 0.0015
+11 | BSpline | [4] | 0.0000 | 0.0000
+12 | Revolution | [4] | 0.0035 | 0.0018
+13 | BSpline | [4] | 0.0158 | 0.0165
+14 | BSpline | [4] | 0.0076 | 0.0087
+15 | Revolution | [4] | 0.0038 | 0.0016
+```
+
+On the surfaces of revolution the distance halves with the finer settings; on four B-spline faces, 1, 3,
+13 and 14, it stays between 0.008 and 0.017. Kept inside polygons of 200 points per curve instead, the
+samples give the meshes' own distance, which halves too:
+
+```python
+--8<-- "docs/examples/python/distance_by_face.py:dense"
+```
+
+```text
+default, 200-point polygons: 0.0039
+fine, 200-point polygons: 0.0019
+```
+
+Before comparing settings by the distance, check that it moves with them. On the other models of these
+tutorials (Box, Cylinder_Hole, Cylinder_Hole_Fillet, Cylinder_Hole_Fillet_Chamfer, extrusion), the
+distances on these pages are the same, to five decimals, with 200-point polygons.
 
 ### The triangles: `get_metrics.py`
 
@@ -132,6 +197,9 @@ Both scripts run models in parallel with [`-j`](../reference/get_distance.md#j).
 
 ## Recipes and pitfalls
 
+- **A distance that does not move.** On models with B-spline faces, the trimming polygons can set a
+  floor under the distance, the same for every setting ([above](#a-floor-the-trimming-polygons)). Look at
+  the distance face by face, or with denser polygons.
 - **A stale distance.** `get_distance.py` skips the models already in its CSV file, so that a run that
   stopped can go on. After remeshing again, delete the file (or write another): a second run into the
   same file prints `To process: 0/4` and changes nothing.
