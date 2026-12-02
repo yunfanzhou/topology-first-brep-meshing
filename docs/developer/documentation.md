@@ -27,7 +27,9 @@ examples, and deploys the site from `main` to the `gh-pages` branch.
 ## Examples
 
 Every command or script on the site is a file under `docs/examples/`, included into pages, and run by
-the tests. A page never contains a command of its own that is not in one of these files.
+the tests. A page never contains a command of its own that is not in one of these files. The exception
+is [Installation](../getting-started/installation.md): commands that install software are written on the
+page, as they cannot run in the tests.
 
 | Directory | What | How it is tested |
 |---|---|---|

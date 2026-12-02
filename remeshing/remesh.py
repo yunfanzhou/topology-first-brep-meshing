@@ -5,7 +5,7 @@ usage: python remeshing/remesh.py <output_folder> [--len_rel 0.05] [--cleanup_an
 <output_folder> is the folder main.py wrote fused.pkl into. Runs the isotropic remeshing of the
 wildmeshing package (requirements.txt) in memory on the fused mesh with its patch ids, its feature
 chains and its corners, which it keeps, and writes remeshed.vtu, remeshed_edges.vtu and
-remeshed_report.json (see README).
+remeshed_report.json (described in docs/reference/outputs.md).
 --len_rel L is the target edge length, L times the bounding box diagonal (default 0.05, the value of the
 paper's experiments). It is independent of the forward stage's --error_rel, which is a geometric error,
 not a length. With --len_rel 0 no target is given and the remeshing uses the average edge length of the
