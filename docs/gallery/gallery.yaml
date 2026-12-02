@@ -1,2 +1,193 @@
-# The gallery examples of the viewer: see docs/developer/viewer.md.
-examples: []
+# The gallery's examples (docs/gallery/index.md is generated from them, with the other lists): the
+# models of data/simple, a selection of data/models, and `home`, the home page's viewer. Each runs the
+# pipeline on a model; docs/developer/viewer.md describes the keys. Build them with
+#
+#   python docs/tools/build_gallery.py
+#
+# The models of data/models were picked to build in under a minute each and to stay under 1 MB of
+# assets; 22832_731d3b9f leaves out its forward mesh, which has 290,000 triangles.
+examples:
+  # The home page: a Fusion 360 Gallery assembly through both stages.
+  - id: home
+    title: 22162_439af02a
+    group: models
+    description: A Fusion 360 Gallery assembly of 147 faces, through both stages.
+    model: data/models/22162_439af02a.hdf5
+    error_rel: 0.001
+    len_rel: 0.05
+    views: [cad, forward, remeshed]
+    labels: CAD|Forward|Remeshed
+    color: face
+
+  - id: model-22832
+    title: 22832_731d3b9f
+    group: models
+    description: >-
+      A Fusion 360 Gallery assembly of 372 faces. The CAD file holds no triangles for three of its
+      faces, cones, two of them the hopper's; the pipeline meshes them from their surfaces.
+    model: data/models/22832_731d3b9f.hdf5
+    error_rel: 0.001
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: model-00007076
+    title: "00007076"
+    group: models
+    description: A part of the ABC dataset, of 120 faces.
+    model: data/models/00007076.hdf5
+    error_rel: 0.001
+    len_rel: 0.05
+    views: [cad, forward, remeshed]
+
+  - id: model-20451
+    title: 20451_557fe5cd
+    group: models
+    description: A Fusion 360 Gallery assembly of 22 faces, 20 of them B-spline surfaces.
+    model: data/models/20451_557fe5cd.hdf5
+    error_rel: 0.001
+    len_rel: 0.05
+    views: [cad, forward, remeshed]
+
+  - id: model-00005714
+    title: "00005714"
+    group: models
+    description: A part of the ABC dataset, of 36 faces.
+    model: data/models/00005714.hdf5
+    error_rel: 0.001
+    len_rel: 0.05
+    views: [cad, forward, remeshed]
+
+  - id: model-00003039
+    title: "00003039"
+    group: models
+    description: The first of the 13 parts of an ABC model, of 62 faces.
+    model: data/models/00003039.hdf5
+    part: 0
+    error_rel: 0.001
+    len_rel: 0.05
+    views: [cad, forward, remeshed]
+
+  # The models of data/simple.
+  - id: box
+    title: Box
+    group: simple
+    model: data/simple/Box.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: circle
+    title: Circle
+    group: simple
+    model: data/simple/Circle.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: cone
+    title: Cone
+    group: simple
+    model: data/simple/Cone.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: cylinder
+    title: Cylinder
+    group: simple
+    model: data/simple/Cylinder.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: cylinder-hole
+    title: Cylinder_Hole
+    group: simple
+    model: data/simple/Cylinder_Hole.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: cylinder-hole-fillet
+    title: Cylinder_Hole_Fillet
+    group: simple
+    model: data/simple/Cylinder_Hole_Fillet.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: cylinder-hole-fillet-chamfer
+    title: Cylinder_Hole_Fillet_Chamfer
+    group: simple
+    model: data/simple/Cylinder_Hole_Fillet_Chamfer.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: cylinder-surfacerevo
+    title: Cylinder_SurfaceRevo
+    group: simple
+    model: data/simple/Cylinder_SurfaceRevo.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: cylinder-wedge
+    title: Cylinder_Wedge
+    group: simple
+    model: data/simple/Cylinder_Wedge.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: ellipse
+    title: Ellipse
+    group: simple
+    model: data/simple/Ellipse.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: sphere
+    title: Sphere
+    group: simple
+    model: data/simple/Sphere.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: torus
+    title: Torus
+    group: simple
+    model: data/simple/Torus.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: extrusion
+    title: extrusion
+    group: simple
+    description: >-
+      At `--error_rel 0.05` the forward stage's mesh spans the gaps between the arms: two of the
+      curved faces, 6 and 7, cover 12 times their area, and the remeshing keeps the flaps (the topology
+      check passes). At `--error_rel 0.001` the two faces' areas match the CAD file's to 1%.
+    model: data/simple/extrusion.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: offset
+    title: offset
+    group: simple
+    model: data/simple/offset.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]
+
+  - id: revolution
+    title: revolution
+    group: simple
+    model: data/simple/revolution.hdf5
+    error_rel: 0.05
+    len_rel: 0.05
+    views: [cad, remeshed]

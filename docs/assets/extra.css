@@ -1,4 +1,6 @@
 /* Option headings in the component reference read as code, without the heading's weight. */
 .md-typeset h3 code { font-weight: 600; }
-/* Viewer elements (gallery and tutorials) */
+/* Viewer elements (gallery and tutorials): docs/viewer, docs/developer/viewer.md */
 brep-viewer { display: block; width: 100%; aspect-ratio: 16 / 10; margin: 1em 0; }
+/* The gallery's line of what an example runs: its options stay whole. */
+.md-typeset .gallery-run code { white-space: nowrap; }
