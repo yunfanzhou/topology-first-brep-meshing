@@ -36,3 +36,4 @@ __pycache__/
 docs/gallery/assets/
 docs/viewer/node_modules/
 site/
+!data/step/*.hdf5
