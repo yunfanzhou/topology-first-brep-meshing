@@ -5,7 +5,7 @@ usage: python remeshing/remesh.py <output_folder> [--len_rel 0.05] [--cleanup_an
 <output_folder> is the folder main.py wrote fused.pkl into. Runs the isotropic remeshing of the
 wildmeshing package (requirements.txt) in memory on the fused mesh with its patch ids, its feature
 chains and its corners, which it keeps, and writes remeshed.vtu, remeshed_edges.vtu and
-remeshed_report.json (see README).
+remeshed_report.json (described in docs/reference/outputs.md).
 --len_rel L is the target edge length, L times the bounding box diagonal (default 0.05, the value of the
 paper's experiments). It is independent of the forward stage's --error_rel, which is a geometric error,
 not a length. With --len_rel 0 no target is given and the remeshing uses the average edge length of the
@@ -97,7 +97,8 @@ def remesh(V, F, patch, edge2chain, corner2vid, len_rel=None, threads=0, cleanup
             curves["cells"]["edge"]["attributes"]["edge_id"]["values"][:, 0], report)
 
 
-def main():
+def build_parser():
+    """The command line of the remeshing stage. docs/tools/gen_reference.py reads it for the reference."""
     parser = argparse.ArgumentParser(description="Remesh the forward stage output with wildmeshing-toolkit.")
     parser.add_argument("output_folder", type=str, help="Folder containing fused.pkl from main.py")
     parser.add_argument("--len_rel", type=float, default=0.05,
@@ -108,7 +109,11 @@ def main():
                              "many degrees (default: 0, no repair; the repair is slow on fine forward meshes)")
     parser.add_argument("--threads", type=int, default=0,
                         help="Threads of the remeshing (default: 0, serial and deterministic)")
-    args = parser.parse_args()
+    return parser
+
+
+def main():
+    args = build_parser().parse_args()
 
     out = os.path.abspath(args.output_folder)
     fused = os.path.join(out, "fused.pkl")

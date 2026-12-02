@@ -1,0 +1,13 @@
+{
+  "name": "brep-viewer",
+  "private": true,
+  "description": "The documentation's mesh viewer: src/brep-viewer.js bundled with three.js into docs/assets/viewer/brep-viewer.min.js",
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/brep-viewer.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=../assets/viewer/brep-viewer.min.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.186.1"
+  }
+}

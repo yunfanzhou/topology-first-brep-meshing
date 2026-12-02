@@ -1,0 +1,216 @@
+# The viewer
+
+`<brep-viewer>` is the site's interactive mesh viewer (`docs/viewer`, three.js), adapted from
+[wildmeshing-toolkit's](https://github.com/wildmeshing/wildmeshing-toolkit/tree/main/docs/viewer)
+`<wmtk-viewer>`. A page shows a gallery example by its id:
+
+```html
+<div>
+<brep-viewer example="box"></brep-viewer>
+</div>
+```
+
+## What it shows
+
+An example has one, two or three views, side by side. The 3D views share one camera, so that they
+turn and zoom together; the 2D views (a face in its parameter domain, say) share another, which pans
+and zooms. Each view is a triangle mesh with:
+
+- the triangles, colored by B-rep face, by smallest angle or plain;
+- the triangles' edges, faded where the triangles are a few pixels wide;
+- the B-rep edges, as black lines;
+- the B-rep vertices, as white points.
+
+The colorings:
+
+| Coloring | What it shows |
+|---|---|
+| By face | A color per B-rep face, from a palette of eight. The builder colors the faces' adjacency, so that faces that share an edge differ (and, when the palette allows, faces that share a vertex); a face has the same color in every view of an example. |
+| Smallest angle | Each triangle's smallest angle, on a linear scale from 0 (dark red) to 60 degrees (pale yellow), with a legend. Slivers stand out in red. |
+| Plain | Gray. |
+
+Each view's label gives its number of triangles. The legend of the face coloring gives the number of
+B-rep faces, edges and vertices of the model. Hovering over a view shows the B-rep vertex, edge and
+face, the triangle and its smallest angle under the pointer, and highlights the face, the edge and the
+vertex in every view: a face of the CAD file's triangles and the same face of the remeshed mesh light up
+together.
+
+The viewer follows the site's light and dark color schemes. It starts when it scrolls into view and
+stops when it leaves, releasing its WebGL context, so that a page can have many. Until it starts it
+shows the example's poster, if there is one.
+
+## The controls
+
+| Control | What it does |
+|---|---|
+| Drag | Rotates a 3D view; pans a 2D view. |
+| Right-drag, or shift-drag | Pans. |
+| Scroll, after a click in the viewer; Ctrl- or Cmd-scroll; pinch | Zooms. Until the reader clicks in the viewer, scrolling scrolls the page; the click lasts until the pointer leaves the viewer. |
+| *Color* | By face, smallest angle or plain. |
+| *Triangles*, *Edges*, *Vertices* | Show or hide the triangles' edges, the B-rep edges and the B-rep vertices. |
+| *Reset* | Frames the meshes again, from the example's camera direction. |
+
+## The element's attributes
+
+| Attribute | What it sets |
+|---|---|
+| `example` | The gallery example to show, by id. |
+| `views` | Some of the example's views, by name, in the order given: `views="cad|remeshed"`. |
+| `labels` | The views' titles, overriding the example's: `labels="Before|After"`. |
+| `color` | The coloring at first: `face`, `angle` or `plain`. |
+| `camera` | The direction the camera looks from: `camera="1,0.6,1.6"`. |
+| `zoom` | How much closer than the default the camera starts. |
+| `poster` | An image to show until the viewer starts (by default the example's `poster.png`; none with `views`). |
+
+The element is a block, as wide as the page and 16:10 (`docs/assets/extra.css`); a `style` attribute
+changes that: `<brep-viewer example="home" style="aspect-ratio: 2 / 1"></brep-viewer>`.
+
+## The examples
+
+The examples are listed in `docs/gallery/*.yaml`, each a list under `examples:`:
+
+```yaml
+examples:
+  - id: box                    # the directory of its assets, and how pages refer to it
+    title: Box                 # the gallery's heading for it
+    group: gallery             # the gallery page's section (see below)
+    tutorial: getting-started/first-run.md   # optional: the page that explains it, relative to docs/
+    description: Six faces.    # optional: a paragraph under the viewer on the gallery page
+    # one of:
+    model: data/simple/Box.hdf5   # a model, run through the pipeline (main.py, remesh.py)
+    part: 0                       # optional, main.py --part
+    error_rel: 0.05               # main.py --error_rel (optional: main.py's default)
+    len_rel: 0.05                 # remesh.py --len_rel (optional: remesh.py's default)
+    scene: scenes_tutorials:one_face   # or: a function of a module of docs/gallery/ (module:function)
+    views: [cad, remeshed]     # with a model: any of cad, forward, remeshed, in this order on screen
+                               # (default [cad, remeshed])
+    labels: CAD|Remeshed       # the views' titles (default CAD, Forward, Remeshed; a scene's labels)
+    color: face                # face, angle or plain: how the viewer colors triangles at first
+    camera: [1, 0.6, 1.6]      # optional: the direction the camera looks from
+    zoom: 1                    # optional
+    max_cells: 300000          # optional: the build fails when a view has more triangles
+```
+
+The gallery page (`gallery/index.md`, generated by `docs/tools/gen_gallery.py`) has a section per
+group: `models` (larger models), `simple` (the test models), `gallery` (more examples), `tutorials`,
+then any other group, by name. An example of every list is on it.
+
+The views of a model:
+
+- `cad`: the triangles the CAD file holds for each of its faces (the ABS HDF5 file's own meshes,
+  `parts/<part>/mesh/<face>`), the B-rep edges sampled from their 3D curves, and the B-rep vertices. A
+  face's triangles are moved by its surface's transform: in an assembly, the file holds the meshes in
+  the frame of the instanced part and the surfaces and curves, which the pipeline meshes, in the
+  assembly's. An edge without a curve (a degenerate edge, at a sphere's pole) is its vertex alone. A face
+  that the file holds no triangles for is missing from this view.
+- `forward`: the forward stage's `fused.pkl`, with its chains and its corners;
+- `remeshed`: the remeshing stage's `remeshed.vtu`, with `remeshed_edges.vtu`.
+
+Each shows the B-rep faces, the B-rep edges (lines) and the B-rep vertices (points).
+
+A scene returns its views as a list of dicts, for what a model's stages do not show (a face in its
+parameter domain, say):
+
+```python
+def one_face():
+    return [
+        dict(label="Parameter domain",
+             V=V_uv,            # float (n, 2) or (n, 3)
+             F=F,               # int (m, 3)
+             face=None,         # int (m,): the B-rep face of each triangle, or None
+             lines=E,           # int (k, 2): vertex pairs drawn as lines, or None
+             line_id=None,      # int (k,): the B-rep edge of each line, or None
+             points=None,       # int (p,): vertices drawn as points, or None
+             point_id=None),    # int (p,): the B-rep vertex of each point, or None
+        dict(label="On the surface", V=V_3d, F=F, ...),
+    ]
+```
+
+- A view whose `V` has two columns is a 2D view; with three, a 3D view, even if it is flat.
+- `name` (optional) is the view's name, for the element's `views` attribute; by default, its label in
+  lower case, with `-` for spaces.
+- The viewer appends the number of triangles to the label, unless the label already gives it.
+- The builder imports the module with the repository root and `docs/gallery/` on `sys.path`, and
+  calls the function with the repository root as the working directory. A function with a `work_dir`
+  parameter is given `out/gallery/<id>/`, which git ignores, for its runs.
+- Without `face`, the view is plain in the face coloring. Faces of the same id in several views get
+  the same color; the builder computes the coloring from the meshes' adjacency (triangles of two faces
+  that share a mesh edge).
+
+The builder computes each triangle's smallest angle and the face colors.
+
+## Building the assets
+
+```bash
+python docs/tools/build_gallery.py                 # every example
+python docs/tools/build_gallery.py box home        # some
+python docs/tools/build_gallery.py --posters       # and a still image of each
+python docs/tools/build_gallery.py --reuse         # keep the pipeline's outputs of an earlier build
+python docs/tools/build_gallery.py --check         # the lists are well formed, and pages name only examples that exist
+python docs/tools/build_gallery.py --cache-key     # the key CI caches the assets by
+mkdocs serve
+```
+
+A model's example runs `main.py` and then `remeshing/remesh.py`, as far as its views need, with the
+Python that runs the builder, in `out/gallery/<id>/`; their output goes to `forward.log` and
+`remeshed.log` there. `--reuse` skips a run whose command has not changed since the last build and
+whose output is there; without it every example runs again. The 21 examples of `gallery.yaml` take
+about two and a half minutes, posters included, on a 16-core laptop.
+
+`--posters` takes a still of each example in the viewer, with Playwright in headless Chromium
+(`pip install playwright && playwright install chromium`; `BREP_GALLERY_BROWSER=chrome` uses an
+installed Chrome instead). The still has a transparent background and no controls, so that it suits
+both color schemes.
+
+`--check` (in CI) fails when a list has an unknown key, a duplicate id, a model or a tutorial page that
+does not exist, a scene module without its function, or when a page under `docs/` names an example that
+no list has. `--cache-key` hashes the lists, the scenes, the builder, the viewer (the posters are taken
+in it), the pipeline's code (the Python files outside `docs/` and `tests/`, `requirements.txt`,
+`third_party/`) and the models that the lists and the scenes name; CI builds the assets again when it
+changes.
+
+## The assets
+
+`docs/gallery/assets/<id>/` (not committed; CI builds it) holds:
+
+| File | What |
+|---|---|
+| `viewer.json` | What `<brep-viewer example="<id>">` shows: `title`, `color`, `camera`, `zoom`, `views` (each with its `name`, `label`, `file` and `dim`) and, for a model, `brep` (its numbers of faces, edges and vertices). |
+| `<view>.brv.gz` | A view's mesh. |
+| `report.json` | The runs' times, and each view's numbers of triangles, faces, segments, edges and vertices, its smallest angles (minimum, mean, how many under 10 degrees) and its size in bytes. |
+| `poster.png` | The still, with `--posters`. |
+
+A `.brv` file is `BRV1`, a little-endian uint32 header length, a JSON header, zero padding to a
+multiple of 4 bytes, then the arrays the header lists (offset from the end of the padding, type,
+count), all gzipped:
+
+| Array | Type | What |
+|---|---|---|
+| `positions` | uint16, 3 per vertex | The vertices, quantized over the header's `bbox`. |
+| `triangles` | uint16 or uint32, 3 per triangle | The triangles (uint16 when the view has at most 65,535 vertices, as for every index array). |
+| `face` | uint16 or uint32, per triangle | Its B-rep face. |
+| `face_color` | uint8, per B-rep face id | Its color, 0 to 7, 255 for none. |
+| `angle` | uint16, per triangle | Its smallest angle, in hundredths of a degree. |
+| `lines` | uint16 or uint32, 2 per segment | The B-rep edges' segments. |
+| `line_id` | int32, per segment | Its B-rep edge, -1 for none. |
+| `points` | uint16 or uint32, per point | The vertices drawn as points. |
+| `point_id` | int32, per point | Its B-rep vertex, -1 for none. |
+
+Every array but `positions` is optional. The header also holds the view's `label`, `name`, `dim`,
+`bbox` and its numbers of vertices, triangles, faces and segments. The format is that of
+wildmeshing-toolkit's `.wmv` files with other arrays.
+
+## Changing the viewer
+
+The viewer's source is `docs/viewer/src/brep-viewer.js`. After changing it, rebuild the bundle and
+commit it:
+
+```bash
+cd docs/viewer
+npm ci            # esbuild and three.js, the versions of package-lock.json
+npm run build     # writes docs/assets/viewer/brep-viewer.min.js
+```
+
+`mkdocs.yml` loads the bundle on every page. It includes three.js's license at its end. The face
+palette has eight colors in the viewer (`FACE_HEX`) and in the builder (`PALETTE_SIZE`); change both
+together.

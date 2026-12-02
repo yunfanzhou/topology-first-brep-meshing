@@ -24,13 +24,20 @@ def stage(cmd, log):
     return ok, time.time() - t0
 
 
-def main():
+def build_parser():
+    """The command line of run_models.py. docs/tools/gen_reference.py reads it for the reference."""
     parser = argparse.ArgumentParser(description="Run both stages and the topology check on a folder of models.")
-    parser.add_argument("models", nargs="?", default=os.path.join(HERE, "data", "models"))
-    parser.add_argument("output", nargs="?", default="out_models")
+    parser.add_argument("models", nargs="?", default=os.path.join(HERE, "data", "models"),
+                        help="Folder of .hdf5 models (default: data/models of this repository)")
+    parser.add_argument("output", nargs="?", default="out_models",
+                        help="Folder for the outputs, one folder per model (default: out_models)")
     parser.add_argument("--error_rel", type=float, default=None, help="Passed to main.py (default: its own)")
     parser.add_argument("--len_rel", type=float, default=None, help="Passed to remeshing/remesh.py (default: its own)")
-    args = parser.parse_args()
+    return parser
+
+
+def main():
+    args = build_parser().parse_args()
 
     inputs = sorted(glob.glob(os.path.join(args.models, "*.hdf5")))
     if not inputs:

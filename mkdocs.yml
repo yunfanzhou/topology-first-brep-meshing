@@ -1,0 +1,141 @@
+# The documentation site, https://yunfanzhou.github.io/topology-first-brep-meshing/ (.github/workflows/docs.yml
+# builds and deploys it). Locally, from the repository root:
+#
+#   pip install -r docs/requirements.txt
+#   mkdocs serve            # http://127.0.0.1:8000, rebuilt on every change
+#   mkdocs build --strict   # as CI does: broken links and anchors fail
+#
+# The command-line reference (reference/) is generated on every build from the scripts' argument parsers by
+# docs/tools/gen_reference.py, and the gallery page from docs/gallery/*.yaml by docs/tools/gen_gallery.py.
+
+site_name: Topology-First B-Rep Meshing
+site_url: https://yunfanzhou.github.io/topology-first-brep-meshing/
+site_description: Triangle meshing of B-rep CAD models that keeps the model's topology
+repo_name: yunfanzhou/topology-first-brep-meshing
+repo_url: https://github.com/yunfanzhou/topology-first-brep-meshing
+edit_uri: edit/main/docs/
+docs_dir: docs
+
+exclude_docs: |
+  /requirements.txt
+  /tools/
+  /viewer/
+  /examples/
+  /gallery/*.yaml
+  /gallery/*.py
+
+theme:
+  name: material
+  icon:
+    logo: material/cube-outline
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: cyan
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue
+      accent: deep purple
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+    - content.action.edit
+
+extra_css:
+  - assets/extra.css
+
+plugins:
+  - search
+  - gen-files:
+      scripts:
+        - docs/tools/gen_reference.py
+        - docs/tools/gen_gallery.py
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+      dedent_subsections: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra_javascript:
+  - assets/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+  # The mesh viewer, <brep-viewer> (docs/viewer).
+  - path: assets/viewer/brep-viewer.min.js
+    type: module
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: getting-started/installation.md
+      - First run: getting-started/first-run.md
+      - STEP files and the ABS HDF5 format: getting-started/step-files.md
+  - Tutorials:
+      - tutorials/index.md
+      - From a STEP file to a mesh: tutorials/step-to-mesh.md
+      - The forward stage: tutorials/forward-stage.md
+      - Error and edge length: tutorials/error-and-edge-length.md
+      - The remeshing stage: tutorials/remeshing-stage.md
+      - Checking and measuring: tutorials/checking-and-measuring.md
+      - Larger models: tutorials/larger-models.md
+      - Using the outputs: tutorials/using-the-outputs.md
+  - Concepts:
+      - concepts/index.md
+      - What the topology check guarantees: concepts/topology.md
+  - Reference:
+      - reference/index.md
+      - main.py: reference/main.md
+      - remesh.py: reference/remesh.md
+      - check_topology.py: reference/check_topology.md
+      - run_models.py: reference/run_models.md
+      - get_distance.py: reference/get_distance.md
+      - get_metrics.py: reference/get_metrics.md
+      - Output files: reference/outputs.md
+      - Settings: reference/config.md
+  - Gallery: gallery/index.md
+  - Developer:
+      - Writing documentation: developer/documentation.md
+      - The viewer: developer/viewer.md
+  - About:
+      - Citing: about/citing.md
+      - License: about/license.md
