@@ -82,7 +82,8 @@ def process_one(results_path, mesh_id, before):
     return min_angle, radius_ratio, int(V.shape[0]), int(F.shape[0])
 
 
-if __name__ == "__main__":
+def build_parser():
+    """The command line of get_metrics.py. docs/tools/gen_reference.py reads it for the reference."""
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -92,7 +93,11 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=42, help="Random seed.")
     parser.add_argument("--before", action="store_true", help="Read mesh.msh instead of remeshed.vtu.")
     parser.add_argument("-j", type=int, default=1, help="Parallel jobs.")
-    args = parser.parse_args()
+    return parser
+
+
+def main():
+    args = build_parser().parse_args()
 
     print(f"Mode: {'before (mesh.msh)' if args.before else 'after (remeshed.vtu)'}")
     start = time.time()
@@ -191,3 +196,7 @@ if __name__ == "__main__":
     df.to_csv(args.o, index=False)
     print(f"Saved to {args.o}")
     print(f"Total runtime: {time.time() - start:.2f}s")
+
+
+if __name__ == "__main__":
+    main()

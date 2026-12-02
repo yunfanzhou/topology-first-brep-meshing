@@ -160,7 +160,8 @@ def _plot_pointcloud_and_mesh(mesh_id, points, dist_normalized, V, F,
     plotter.close()
 
 
-if __name__ == "__main__":
+def build_parser():
+    """The command line of get_distance.py. docs/tools/gen_reference.py reads it for the reference."""
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -177,7 +178,11 @@ if __name__ == "__main__":
                         help="Open an interactive PyVista window per mesh overlaying the CAD point cloud and remeshed surface. Forces -j 1.")
     parser.add_argument("--plot-save-dir", type=str, default=None,
                         help="Directory to save per-mesh PyVista screenshots (off-screen unless --plot is also set).")
-    args = parser.parse_args()
+    return parser
+
+
+def main():
+    args = build_parser().parse_args()
 
     if args.plot and args.j > 1:
         print("--plot requires sequential execution; setting -j 1.")
@@ -297,3 +302,7 @@ if __name__ == "__main__":
     print(f"Successfully evaluated {n_ok} new meshes (skipped {n_skip_broken} after repeated pool kills).")
     print(f"Output CSV: {args.o}")
     print(f"Total runtime: {time.time() - start:.2f}s")
+
+
+if __name__ == "__main__":
+    main()
