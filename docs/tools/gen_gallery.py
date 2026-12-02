@@ -72,13 +72,16 @@ for group in order:
             options = [f"`{e['model']}`"]
             if e.get("part"):
                 options.append(f"part {e['part']}")
-            run = [f"[`main.py`](../reference/main.md)"
-                   + (f" `--error_rel {e['error_rel']}`" if "error_rel" in e else "")]
+            run = []
+            if "forward" in views or "remeshed" in views:
+                run.append("[`main.py`](../reference/main.md)"
+                           + (f" `--error_rel {e['error_rel']}`" if "error_rel" in e else ""))
             if "remeshed" in views:
-                run.append(f"[`remesh.py`](../reference/remesh.md)"
+                run.append("[`remesh.py`](../reference/remesh.md)"
                            + (f" `--len_rel {e['len_rel']}`" if "len_rel" in e else ""))
             shown = ", ".join(LABELS.get(v, v) for v in views)
-            lines += [f"{', '.join(options)}; {', then '.join(run)}. The views: {shown}.", "{: .gallery-run }", ""]
+            runs = f"; {', then '.join(run)}" if run else ""
+            lines += [f"{', '.join(options)}{runs}. The views: {shown}.", "{: .gallery-run }", ""]
         elif "scene" in e:
             module, _, function = e["scene"].partition(":")
             lines += [f"The scene is `{function}` in "

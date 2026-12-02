@@ -129,7 +129,7 @@ def one_face():
 - A view whose `V` has two columns is a 2D view; with three, a 3D view, even if it is flat.
 - `name` (optional) is the view's name, for the element's `views` attribute; by default, its label in
   lower case, with `-` for spaces.
-- The viewer appends the number of triangles to the label.
+- The viewer appends the number of triangles to the label, unless the label already gives it.
 - The builder imports the module with the repository root and `docs/gallery/` on `sys.path`, and
   calls the function with the repository root as the working directory. A function with a `work_dir`
   parameter is given `out/gallery/<id>/`, which git ignores, for its runs.
@@ -154,8 +154,8 @@ mkdocs serve
 A model's example runs `main.py` and then `remeshing/remesh.py`, as far as its views need, with the
 Python that runs the builder, in `out/gallery/<id>/`; their output goes to `forward.log` and
 `remeshed.log` there. `--reuse` skips a run whose command has not changed since the last build and
-whose output is there; without it every example runs again. The gallery's 21 examples take about two
-minutes on a 16-core laptop.
+whose output is there; without it every example runs again. The 21 examples of `gallery.yaml` take
+about two and a half minutes, posters included, on a 16-core laptop.
 
 `--posters` takes a still of each example in the viewer, with Playwright in headless Chromium
 (`pip install playwright && playwright install chromium`; `BREP_GALLERY_BROWSER=chrome` uses an

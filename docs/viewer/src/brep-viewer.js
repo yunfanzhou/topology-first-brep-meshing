@@ -277,6 +277,17 @@ class Panel {
         this.highlighted = { edge: null, vertex: null };
     }
 
+    // The colors of the triangles' edges, the B-rep edges and the B-rep vertices.
+    setTheme(theme) {
+        this.material.uniforms.wireColor.value.set(...theme.wire);
+        this.lineMaterial.color.set(theme.edge);
+        this.highlightMaterial.color.set(theme.highlight);
+        this.pointMaterial.uniforms.fill.value.set(...theme.point);
+        this.pointMaterial.uniforms.ring.value.set(...theme.ring);
+        this.highlightPointMaterial.uniforms.fill.value.set(...rgb(theme.highlight));
+        this.highlightPointMaterial.uniforms.ring.value.set(...theme.ring);
+    }
+
     // Non-indexed triangles: per corner, its position, its barycentric unit vector, its B-rep
     // face and its triangle's color (set by color()).
     triangleGeometry() {
@@ -301,10 +312,12 @@ class Panel {
         return g;
     }
 
-    // How many of each: "1,234 triangles", or "56 segments" for curves alone.
-    count() {
-        const n = this.triangleCount || (this.segments ? this.segments.length / 6 : 0);
-        return `${n.toLocaleString("en-US")} ${this.triangleCount ? "triangles" : "segments"}`;
+    // The label and how many triangles: "Remeshed · 1,234 triangles" ("56 segments" for curves
+    // alone), unless the label already gives the number.
+    title() {
+        const n = (this.triangleCount || (this.segments ? this.segments.length / 6 : 0)).toLocaleString("en-US");
+        const count = `${n} ${this.triangleCount ? "triangles" : "segments"}`;
+        return !this.label ? count : this.label.includes(n) ? this.label : `${this.label} · ${count}`;
     }
 
     // color: "face", "angle" or "plain".
@@ -428,10 +441,6 @@ class Panel {
         }
         return found;
     }
-
-    dispose() {
-        this.scene.traverse((o) => o.geometry?.dispose());
-    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -518,14 +527,8 @@ class BrepViewer extends HTMLElement {
         const theme = darkScheme() ? "dark" : "light";
         if (this.getAttribute("theme") === theme) return;
         this.setAttribute("theme", theme);
-        if (this.panels) {
-            for (const p of this.panels) p.dispose();
-            this.panels = null;
-            if (this.renderer) {
-                this.stop();
-                this.start();
-            }
-        }
+        for (const p of this.panels || []) p.setTheme(THEMES[theme]);
+        this.render();
     }
 
     // The gallery example this viewer shows (example="<id>"): its manifest, and where its assets are.
@@ -560,7 +563,7 @@ class BrepViewer extends HTMLElement {
         if (!this.state) {
             const color = attr("color") || "face";
             const camera = this.getAttribute("camera")?.split(",").map(Number) ?? example.camera;
-            this.state = { color, wire: example.wire ?? true, edges: true, vertices: true };
+            this.state = { color, wire: true, edges: true, vertices: true };
             this.view = { camera, zoom: parseFloat(attr("zoom") ?? "1") };
         }
     }
@@ -684,7 +687,7 @@ class BrepViewer extends HTMLElement {
         const panels = document.createElement("div");
         panels.className = "panels";
         panels.innerHTML = this.panels.map((p) => `<div class="panel">
-            ${p.label !== undefined ? `<div class="label">${p.label ? `${p.label} · ` : ""}${p.count()}</div>` : ""}
+            <div class="label">${p.title()}</div>
             <div class="readout"></div></div>`).join("");
         ui.append(panels);
         this.panelElements = [...panels.querySelectorAll(".panel")];
@@ -705,7 +708,7 @@ class BrepViewer extends HTMLElement {
         const hasLines = any((p) => p.lines);
         const hasPoints = any((p) => p.points);
         const hasTriangles = any((p) => p.mesh);
-        if (!hasFaces && this.state.color === "face") this.state.color = hasAngles ? "angle" : "plain";
+        if (!hasFaces && this.state.color === "face") this.state.color = "plain";
         if (!hasAngles && this.state.color === "angle") this.state.color = "plain";
         const option = (v, l) => `<option value="${v}" ${this.state.color === v ? "selected" : ""}>${l}</option>`;
         // What the example holds: the B-rep's faces, edges and vertices, as the builder counted
@@ -845,7 +848,7 @@ class BrepViewer extends HTMLElement {
     // clear of the labels at the top and the controls at the bottom.
     fit(g, aspect) {
         const tv = 0.82 * Math.tan((Math.PI / 180) * 15); // half the vertical field of view
-        const th = Math.tan((Math.PI / 180) * 15) * aspect * 0.94;
+        const th = Math.tan((Math.PI / 180) * 15) * aspect * 0.9;
         const z = g.direction;
         const x = new Vector3(0, 1, 0).cross(z);
         if (x.lengthSq() < 1e-12) x.set(1, 0, 0);

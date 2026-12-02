@@ -51,6 +51,7 @@ in a plane, from a scene's 2-column V; 3 otherwise), bbox and counts.
 """
 
 import argparse
+import functools
 import gzip
 import hashlib
 import importlib
@@ -153,13 +154,15 @@ def color_faces(faces, edge_adjacent, vertex_adjacent=None):
             return (len({color[g] for g in edge_adjacent.get(f, ()) if g in color}),
                     len(edge_adjacent.get(f, ())), -f)
         f = max(uncolored, key=saturation)
-        cost = [usage[c] for c in range(PALETTE_SIZE)]
+        # A neighbour across an edge costs more than every neighbour at a vertex, and those more
+        # than the usage, which breaks ties.
+        cost = [usage[c] / (len(faces) + 1) for c in range(PALETTE_SIZE)]
         for g in edge_adjacent.get(f, ()):
             if g in color:
-                cost[color[g]] += 100000
+                cost[color[g]] += len(faces) + 1
         for g in vertex_adjacent.get(f, ()):
             if g in color:
-                cost[color[g]] += 1000
+                cost[color[g]] += 1
         c = int(np.argmin(cost))
         color[f] = c
         usage[c] += 1
@@ -202,6 +205,7 @@ def chain_segments(chains):
 # The views of a model
 
 
+@functools.lru_cache(maxsize=4)
 def brep_part(model, part):
     """The part's B-rep (abs-hdf5's 0.2 API, as the pipeline reads it)."""
     from abs import read_parts
@@ -288,7 +292,10 @@ def cad_view(model, part):
             continue
         t0, t1 = (float(x) for x in np.asarray(curve.interval).ravel()[:2])
         P = sample_curve(curve, t0, t1, tolerance)
-        P[0], P[-1] = corners[edge.start_vertex], corners[edge.end_vertex]
+        start, end = corners[edge.start_vertex], corners[edge.end_vertex]
+        if np.linalg.norm(P[0] - start) > np.linalg.norm(P[0] - end):  # the curve runs the other way
+            P = P[::-1]
+        P[0], P[-1] = start, end
         if len(P) < 2 or np.ptp(P, axis=0).max() <= 0:
             continue
         points.append(P)
@@ -371,12 +378,14 @@ def run_model(example, reuse):
         commands.append(("remeshed", remesh, work / "remeshed.vtu"))
     done = work / "commands.json"
     previous = json.loads(done.read_text()) if reuse and done.is_file() else {}
-    times = {}
+    times, ran = {}, False
     for stage, command, output in commands:
         key = " ".join(command[1:])
-        if reuse and previous.get(stage, {}).get("command") == key and output.is_file():
+        # A stage after one that ran, runs.
+        if reuse and not ran and previous.get(stage, {}).get("command") == key and output.is_file():
             times[stage] = previous[stage]["seconds"]
             continue
+        ran = True
         print(f"{eid}: {' '.join(['python'] + command[1:])}", flush=True)
         times[stage] = run(command, work / f"{stage}.log")
         previous[stage] = {"command": key, "seconds": times[stage]}
@@ -402,6 +411,8 @@ def scene_function(spec):
     for path in (str(ROOT), str(GALLERY)):
         if path not in sys.path:
             sys.path.insert(0, path)
+    # No __pycache__ in docs/gallery/, which MkDocs would copy into the site.
+    sys.dont_write_bytecode = True
     return getattr(importlib.import_module(module), function)
 
 
@@ -564,7 +575,6 @@ def build(example, reuse=False):
 def posters(examples):
     """A still of each example in the viewer, without its controls and on a transparent
     background, shown while the viewer loads."""
-    import functools
     import http.server
     import threading
 

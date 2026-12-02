@@ -167,6 +167,10 @@ examples:
   - id: extrusion
     title: extrusion
     group: simple
+    description: >-
+      At `--error_rel 0.05` the forward stage's mesh spans the gaps between the arms: two of the
+      curved faces, 6 and 7, cover 12 times their area, and the remeshing keeps the flaps (the topology
+      check passes). At `--error_rel 0.001` the two faces' areas match the CAD file's to 1%.
     model: data/simple/extrusion.hdf5
     error_rel: 0.05
     len_rel: 0.05
