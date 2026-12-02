@@ -1,2 +1,12 @@
 # The step examples of the viewer: see docs/developer/viewer.md.
-examples: []
+examples:
+  - id: step_to_mesh
+    title: A model from a STEP file (ABC 00004286)
+    group: tutorials
+    tutorial: tutorials/step-to-mesh.md
+    model: data/step/00004286.hdf5
+    error_rel: 0.001
+    len_rel: 0.05
+    views: [cad, forward, remeshed]
+    labels: CAD|Forward|Remeshed
+    color: face
