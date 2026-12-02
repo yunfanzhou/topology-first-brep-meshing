@@ -182,11 +182,16 @@ def load_remeshed(folder):
     return F, patch2fid, edge2chain, corner2vid
 
 
-def main():
+def build_parser():
+    """The command line of the check. docs/tools/gen_reference.py reads it for the reference."""
     ap = argparse.ArgumentParser(description="Check that the output mesh matches the B-rep's topology.")
     ap.add_argument("model", help="Input model (.hdf5)")
     ap.add_argument("output_folder", help="Folder with fused.pkl (and remeshed.vtu after remeshing)")
-    args = ap.parse_args()
+    return ap
+
+
+def main():
+    args = build_parser().parse_args()
     part = read_parts(args.model)[0]
 
     checks = []

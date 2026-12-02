@@ -150,7 +150,8 @@ def _worker_mesh_face(face_id, target_error, mmg2d_path, diag_bbox):
                          target_error, mmg2d_path, diag_bbox)
 
 
-def main():
+def build_parser():
+    """The command line of the forward stage. docs/tools/gen_reference.py reads it for the reference."""
     parser = argparse.ArgumentParser(
         description="Python-only CAD meshing pipeline (initial meshing → local step → global alignment → fusion)."
     )
@@ -171,14 +172,23 @@ def main():
                         help="Part index within the ABS file (default: 0)")
     parser.add_argument("--patch", type=int, default=None,
                         help="If specified, only run the local step of the face with this id (no alignment or fusion)")
-    parser.add_argument("--verbose", type=int, default=0)
+    parser.add_argument("--verbose", type=int, default=0,
+                        help="Print timestamped progress and diagnostics when non-zero (default: 0)")
     parser.add_argument("--resume", action="store_true",
                         help="Reuse the checkpoints of a previous run in output_folder")
-    parser.add_argument("--workers", type=int, default=default_workers(),
+    # None: default_workers(), resolved in main() so that the parser does not depend on the machine
+    parser.add_argument("--workers", type=int, default=None,
                         help="Processes for the per-face local step (default: the number of CPUs this "
                              "process may run on, i.e. its CPU affinity, or the CPU count where the OS does "
                              "not report it; 1 = serial). The output does not depend on it.")
+    return parser
+
+
+def main():
+    parser = build_parser()
     args = parser.parse_args()
+    if args.workers is None:
+        args.workers = default_workers()
     if args.mmg == "memory":  # mmg2d_path None runs Mmg in memory
         if args.mmg2d_path is not None:
             parser.error("--mmg2d_path is for --mmg binary")

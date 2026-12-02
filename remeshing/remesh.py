@@ -97,7 +97,8 @@ def remesh(V, F, patch, edge2chain, corner2vid, len_rel=None, threads=0, cleanup
             curves["cells"]["edge"]["attributes"]["edge_id"]["values"][:, 0], report)
 
 
-def main():
+def build_parser():
+    """The command line of the remeshing stage. docs/tools/gen_reference.py reads it for the reference."""
     parser = argparse.ArgumentParser(description="Remesh the forward stage output with wildmeshing-toolkit.")
     parser.add_argument("output_folder", type=str, help="Folder containing fused.pkl from main.py")
     parser.add_argument("--len_rel", type=float, default=0.05,
@@ -108,7 +109,11 @@ def main():
                              "many degrees (default: 0, no repair; the repair is slow on fine forward meshes)")
     parser.add_argument("--threads", type=int, default=0,
                         help="Threads of the remeshing (default: 0, serial and deterministic)")
-    args = parser.parse_args()
+    return parser
+
+
+def main():
+    args = build_parser().parse_args()
 
     out = os.path.abspath(args.output_folder)
     fused = os.path.join(out, "fused.pkl")
