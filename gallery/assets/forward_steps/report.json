@@ -1,0 +1,35 @@
+{
+  "times": {
+    "scene": 2.4
+  },
+  "brep": null,
+  "views": {
+    "faces-meshed-apart-3-931-triangles": {
+      "triangles": 3931,
+      "smallest_angle": {
+        "min": 0.01,
+        "mean": 35.97,
+        "under_10": 200
+      },
+      "faces": 4,
+      "segments": 448,
+      "edges": 6,
+      "vertices": 8,
+      "bytes": 36110
+    },
+    "aligned-and-fused-3-984-triangles": {
+      "triangles": 3984,
+      "smallest_angle": {
+        "min": 0.01,
+        "mean": 35.6,
+        "under_10": 216
+      },
+      "faces": 4,
+      "segments": 264,
+      "edges": 6,
+      "vertices": 4,
+      "bytes": 35116
+    }
+  },
+  "seconds": 2.5
+}

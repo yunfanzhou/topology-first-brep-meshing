@@ -1,0 +1,48 @@
+{
+  "times": {
+    "scene": 6.8
+  },
+  "brep": null,
+  "views": {
+    "len-rel-0-1-696-triangles": {
+      "triangles": 696,
+      "smallest_angle": {
+        "min": 13.17,
+        "mean": 40.29,
+        "under_10": 0
+      },
+      "faces": 7,
+      "segments": 185,
+      "edges": 12,
+      "vertices": 7,
+      "bytes": 7225
+    },
+    "len-rel-0-05-1-318-triangles": {
+      "triangles": 1318,
+      "smallest_angle": {
+        "min": 14.25,
+        "mean": 47.09,
+        "under_10": 0
+      },
+      "faces": 7,
+      "segments": 218,
+      "edges": 12,
+      "vertices": 7,
+      "bytes": 13287
+    },
+    "len-rel-0-02-6-758-triangles": {
+      "triangles": 6758,
+      "smallest_angle": {
+        "min": 23.82,
+        "mean": 51.05,
+        "under_10": 0
+      },
+      "faces": 7,
+      "segments": 518,
+      "edges": 12,
+      "vertices": 7,
+      "bytes": 66964
+    }
+  },
+  "seconds": 6.8
+}

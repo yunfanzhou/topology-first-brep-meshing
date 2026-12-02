@@ -1,0 +1,48 @@
+{
+  "times": {
+    "scene": 17.6
+  },
+  "brep": null,
+  "views": {
+    "error-rel-0-01-4-562-triangles": {
+      "triangles": 4562,
+      "smallest_angle": {
+        "min": 0.01,
+        "mean": 25.24,
+        "under_10": 1491
+      },
+      "faces": 7,
+      "segments": 412,
+      "edges": 12,
+      "vertices": 7,
+      "bytes": 41522
+    },
+    "error-rel-0-001-7-628-triangles": {
+      "triangles": 7628,
+      "smallest_angle": {
+        "min": 0.0,
+        "mean": 32.58,
+        "under_10": 956
+      },
+      "faces": 7,
+      "segments": 633,
+      "edges": 12,
+      "vertices": 7,
+      "bytes": 67828
+    },
+    "error-rel-0-0001-21-694-triangles": {
+      "triangles": 21694,
+      "smallest_angle": {
+        "min": 0.0,
+        "mean": 32.97,
+        "under_10": 3640
+      },
+      "faces": 7,
+      "segments": 1532,
+      "edges": 12,
+      "vertices": 7,
+      "bytes": 190503
+    }
+  },
+  "seconds": 17.8
+}

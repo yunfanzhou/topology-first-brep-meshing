@@ -1,0 +1,30 @@
+{
+  "id": "step_to_mesh",
+  "title": "A model from a STEP file (ABC 00004286)",
+  "color": "face",
+  "views": [
+    {
+      "name": "cad",
+      "label": "CAD",
+      "file": "cad.brv.gz",
+      "dim": 3
+    },
+    {
+      "name": "forward",
+      "label": "Forward",
+      "file": "forward.brv.gz",
+      "dim": 3
+    },
+    {
+      "name": "remeshed",
+      "label": "Remeshed",
+      "file": "remeshed.brv.gz",
+      "dim": 3
+    }
+  ],
+  "brep": {
+    "faces": 75,
+    "edges": 219,
+    "vertices": 144
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "forward_steps",
+  "title": "Cylinder_Hole, faces meshed apart and fused",
+  "color": "face",
+  "views": [
+    {
+      "name": "faces-meshed-apart-3-931-triangles",
+      "label": "Faces meshed apart, 3,931 triangles",
+      "file": "faces-meshed-apart-3-931-triangles.brv.gz",
+      "dim": 3
+    },
+    {
+      "name": "aligned-and-fused-3-984-triangles",
+      "label": "Aligned and fused, 3,984 triangles",
+      "file": "aligned-and-fused-3-984-triangles.brv.gz",
+      "dim": 3
+    }
+  ]
+}

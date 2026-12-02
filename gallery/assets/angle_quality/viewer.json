@@ -1,0 +1,24 @@
+{
+  "id": "angle_quality",
+  "title": "extrusion, colored by smallest angle",
+  "color": "angle",
+  "views": [
+    {
+      "name": "forward",
+      "label": "Forward",
+      "file": "forward.brv.gz",
+      "dim": 3
+    },
+    {
+      "name": "remeshed",
+      "label": "Remeshed",
+      "file": "remeshed.brv.gz",
+      "dim": 3
+    }
+  ],
+  "brep": {
+    "faces": 23,
+    "edges": 63,
+    "vertices": 42
+  }
+}

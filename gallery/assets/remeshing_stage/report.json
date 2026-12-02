@@ -1,0 +1,40 @@
+{
+  "times": {
+    "forward": 3.4,
+    "remeshed": 0.9
+  },
+  "brep": {
+    "faces": 7,
+    "edges": 12,
+    "vertices": 7
+  },
+  "views": {
+    "forward": {
+      "triangles": 7628,
+      "smallest_angle": {
+        "min": 0.0,
+        "mean": 32.58,
+        "under_10": 956
+      },
+      "faces": 7,
+      "segments": 633,
+      "edges": 12,
+      "vertices": 7,
+      "bytes": 67777
+    },
+    "remeshed": {
+      "triangles": 1318,
+      "smallest_angle": {
+        "min": 14.25,
+        "mean": 47.09,
+        "under_10": 0
+      },
+      "faces": 7,
+      "segments": 218,
+      "edges": 12,
+      "vertices": 7,
+      "bytes": 13254
+    }
+  },
+  "seconds": 4.4
+}

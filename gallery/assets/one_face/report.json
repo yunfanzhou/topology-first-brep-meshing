@@ -1,0 +1,45 @@
+{
+  "times": {
+    "scene": 0.6
+  },
+  "brep": null,
+  "views": {
+    "parameter-domain-361-triangles": {
+      "triangles": 361,
+      "smallest_angle": {
+        "min": 4.15,
+        "mean": 20.0,
+        "under_10": 46
+      },
+      "segments": 756,
+      "edges": 12,
+      "vertices": 24,
+      "bytes": 7949
+    },
+    "on-the-surface-361-triangles": {
+      "triangles": 361,
+      "smallest_angle": {
+        "min": 12.01,
+        "mean": 38.23,
+        "under_10": 0
+      },
+      "segments": 72,
+      "edges": 12,
+      "vertices": 12,
+      "bytes": 4700
+    },
+    "traced-patch-649-triangles": {
+      "triangles": 649,
+      "smallest_angle": {
+        "min": 6.07,
+        "mean": 33.88,
+        "under_10": 5
+      },
+      "segments": 105,
+      "edges": 12,
+      "vertices": 12,
+      "bytes": 6310
+    }
+  },
+  "seconds": 0.6
+}

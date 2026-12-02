@@ -1,0 +1,25 @@
+{
+  "id": "one_face",
+  "title": "One face, from its parameter domain to its patch",
+  "color": "plain",
+  "views": [
+    {
+      "name": "parameter-domain-361-triangles",
+      "label": "Parameter domain, 361 triangles",
+      "file": "parameter-domain-361-triangles.brv.gz",
+      "dim": 3
+    },
+    {
+      "name": "on-the-surface-361-triangles",
+      "label": "On the surface, 361 triangles",
+      "file": "on-the-surface-361-triangles.brv.gz",
+      "dim": 3
+    },
+    {
+      "name": "traced-patch-649-triangles",
+      "label": "Traced patch, 649 triangles",
+      "file": "traced-patch-649-triangles.brv.gz",
+      "dim": 3
+    }
+  ]
+}

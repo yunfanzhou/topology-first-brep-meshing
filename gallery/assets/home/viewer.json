@@ -1,0 +1,30 @@
+{
+  "id": "home",
+  "title": "22162_439af02a",
+  "color": "face",
+  "views": [
+    {
+      "name": "cad",
+      "label": "CAD",
+      "file": "cad.brv.gz",
+      "dim": 3
+    },
+    {
+      "name": "forward",
+      "label": "Forward",
+      "file": "forward.brv.gz",
+      "dim": 3
+    },
+    {
+      "name": "remeshed",
+      "label": "Remeshed",
+      "file": "remeshed.brv.gz",
+      "dim": 3
+    }
+  ],
+  "brep": {
+    "faces": 147,
+    "edges": 356,
+    "vertices": 212
+  }
+}

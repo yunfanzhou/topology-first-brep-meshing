@@ -1,0 +1,40 @@
+{
+  "times": {
+    "forward": 1.5,
+    "remeshed": 0.4
+  },
+  "brep": {
+    "faces": 4,
+    "edges": 6,
+    "vertices": 4
+  },
+  "views": {
+    "cad": {
+      "triangles": 436,
+      "smallest_angle": {
+        "min": 3.28,
+        "mean": 6.69,
+        "under_10": 436
+      },
+      "faces": 4,
+      "segments": 208,
+      "edges": 6,
+      "vertices": 4,
+      "bytes": 4171
+    },
+    "remeshed": {
+      "triangles": 1096,
+      "smallest_angle": {
+        "min": 26.47,
+        "mean": 50.35,
+        "under_10": 0
+      },
+      "faces": 4,
+      "segments": 124,
+      "edges": 6,
+      "vertices": 4,
+      "bytes": 11357
+    }
+  },
+  "seconds": 1.9
+}

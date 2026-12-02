@@ -1,0 +1,25 @@
+{
+  "id": "len_rel_compare",
+  "title": "Cylinder_Hole_Fillet, remeshed at three --len_rel",
+  "color": "face",
+  "views": [
+    {
+      "name": "len-rel-0-1-696-triangles",
+      "label": "--len_rel 0.1, 696 triangles",
+      "file": "len-rel-0-1-696-triangles.brv.gz",
+      "dim": 3
+    },
+    {
+      "name": "len-rel-0-05-1-318-triangles",
+      "label": "--len_rel 0.05, 1,318 triangles",
+      "file": "len-rel-0-05-1-318-triangles.brv.gz",
+      "dim": 3
+    },
+    {
+      "name": "len-rel-0-02-6-758-triangles",
+      "label": "--len_rel 0.02, 6,758 triangles",
+      "file": "len-rel-0-02-6-758-triangles.brv.gz",
+      "dim": 3
+    }
+  ]
+}

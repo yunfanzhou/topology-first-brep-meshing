@@ -1,0 +1,24 @@
+{
+  "id": "cylinder-hole-fillet-chamfer",
+  "title": "Cylinder_Hole_Fillet_Chamfer",
+  "color": "face",
+  "views": [
+    {
+      "name": "cad",
+      "label": "CAD",
+      "file": "cad.brv.gz",
+      "dim": 3
+    },
+    {
+      "name": "remeshed",
+      "label": "Remeshed",
+      "file": "remeshed.brv.gz",
+      "dim": 3
+    }
+  ],
+  "brep": {
+    "faces": 8,
+    "edges": 14,
+    "vertices": 8
+  }
+}

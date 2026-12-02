@@ -1,0 +1,24 @@
+{
+  "id": "cylinder-hole",
+  "title": "Cylinder_Hole",
+  "color": "face",
+  "views": [
+    {
+      "name": "cad",
+      "label": "CAD",
+      "file": "cad.brv.gz",
+      "dim": 3
+    },
+    {
+      "name": "remeshed",
+      "label": "Remeshed",
+      "file": "remeshed.brv.gz",
+      "dim": 3
+    }
+  ],
+  "brep": {
+    "faces": 4,
+    "edges": 6,
+    "vertices": 4
+  }
+}
